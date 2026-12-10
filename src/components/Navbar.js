@@ -15,10 +15,12 @@ export default function Navbar() {
             <span className="ml-2 text-[11px] bg-emerald-800 text-emerald-200 px-2 py-0.5 rounded-full">Client Booking Portal</span>
           </div>
         </Link>
-        <div className="flex items-center gap-5 text-sm font-medium">
+        <div className="flex items-center gap-4 text-sm font-medium">
           <Link href="/" className="hover:text-emerald-300">Home</Link>
           <Link href="/vehicles" className="hover:text-emerald-300">Verified Fleet</Link>
           {user && <Link href="/bookings" className="hover:text-emerald-300">My Trips & GPS</Link>}
+          <a href="https://frontend-owner-zeta.vercel.app" target="_blank" rel="noreferrer" className="hidden md:inline text-xs text-amber-300 hover:underline">Owner Portal ↗</a>
+          <a href="https://front-end-admin-msjg.vercel.app" target="_blank" rel="noreferrer" className="hidden md:inline text-xs text-rose-300 hover:underline">Admin ↗</a>
           <button onClick={toggleLang} className="flex items-center gap-1 text-xs bg-emerald-900 px-3 py-1.5 rounded-lg">
             <Globe className="w-3.5 h-3.5" /> {lang === 'en' ? 'اردو' : 'EN'}
           </button>
