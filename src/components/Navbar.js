@@ -1,42 +1,102 @@
 'use client';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { useState } from 'react';
+import { Bus, CalendarDays, ChevronDown, ExternalLink, Globe, LogOut, Menu, UserRound, X } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import { Bus, Globe, LogOut, ShieldCheck } from 'lucide-react';
+
+const links = [
+  { href: '/', label: 'Home' },
+  { href: '/vehicles', label: 'Explore vehicles' },
+  { href: '/bookings', label: 'My bookings' },
+  { href: '/bookings', label: 'Track my trip' },
+];
 
 export default function Navbar() {
   const { user, logoutUser, lang, toggleLang } = useApp();
+  const pathname = usePathname();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const userName = user?.name || user?.user?.name || 'Your account';
+
+  const closeMenu = () => setMenuOpen(false);
+
   return (
-    <nav className="bg-emerald-950 text-white sticky top-0 z-50 border-b border-emerald-900 shadow">
-      <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
-        <Link href="/" className="flex items-center gap-2.5">
-          <div className="bg-emerald-500 p-2 rounded-lg text-slate-950"><Bus className="w-5 h-5" /></div>
-          <div>
-            <span className="font-bold text-lg">Sawari</span>
-            <span className="ml-2 text-[11px] bg-emerald-800 text-emerald-200 px-2 py-0.5 rounded-full">Client Booking Portal</span>
-          </div>
+    <header className="navbar">
+      <div className="nav-inner">
+        <Link href="/" className="brand" onClick={closeMenu} aria-label="SAWARI home">
+          <span className="brand-mark"><Bus size={21} /></span>
+          <span><span className="brand-name">SAWARI</span><span className="brand-tagline">Go together</span></span>
         </Link>
-        <div className="flex items-center gap-4 text-sm font-medium">
-          <Link href="/" className="hover:text-emerald-300">Home</Link>
-          <Link href="/vehicles" className="hover:text-emerald-300">Verified Fleet</Link>
-          {user && <Link href="/bookings" className="hover:text-emerald-300">My Trips & GPS</Link>}
-          <a href="https://frontend-owner-zeta.vercel.app" target="_blank" rel="noreferrer" className="hidden md:inline text-xs text-amber-300 hover:underline">Owner Portal ↗</a>
-          <a href="https://front-end-admin-msjg.vercel.app" target="_blank" rel="noreferrer" className="hidden md:inline text-xs text-rose-300 hover:underline">Admin ↗</a>
-          <button onClick={toggleLang} className="flex items-center gap-1 text-xs bg-emerald-900 px-3 py-1.5 rounded-lg">
-            <Globe className="w-3.5 h-3.5" /> {lang === 'en' ? 'اردو' : 'EN'}
-          </button>
-          {user ? (
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold flex items-center gap-1">{user.name} <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" /></span>
-              <button onClick={logoutUser} className="bg-rose-600 p-1.5 rounded-lg"><LogOut className="w-4 h-4" /></button>
-            </div>
-          ) : (
-            <div className="flex gap-2">
-              <Link href="/login" className="px-3 py-1.5 text-xs border border-emerald-700 rounded-lg">Login</Link>
-              <Link href="/register" className="px-3 py-1.5 text-xs bg-emerald-500 text-slate-950 font-bold rounded-lg">Sign Up</Link>
+
+        <nav className={`nav-links${menuOpen ? ' nav-links-open' : ''}`} aria-label="Main navigation">
+          {links.map((link, index) => (
+            <Link
+              key={`${link.href}-${index}`}
+              href={link.href}
+              onClick={closeMenu}
+              className={`nav-link${pathname === link.href ? ' nav-link-active' : ''}`}
+            >
+              {link.label}
+            </Link>
+          ))}
+          <a href="https://frontend-owner-zeta.vercel.app" target="_blank" rel="noreferrer" className="nav-link nav-portal-link">
+            Owner portal <ExternalLink size={12} />
+          </a>
+          <a href="https://front-end-admin-msjg.vercel.app" target="_blank" rel="noreferrer" className="nav-link nav-portal-link">
+            Admin portal <ExternalLink size={12} />
+          </a>
+          {!user && (
+            <div className="nav-mobile-auth">
+              <Link href="/login" onClick={closeMenu}>Log in</Link>
+              <Link href="/register" onClick={closeMenu}>Create account</Link>
             </div>
           )}
+        </nav>
+
+        <div className="nav-actions">
+          <button type="button" onClick={toggleLang} className="nav-language" aria-label="Switch language">
+            <Globe size={15} /> {lang === 'en' ? 'اردو' : 'English'}
+          </button>
+          {user ? (
+            <div className="nav-profile-wrap">
+              <button
+                type="button"
+                className="nav-profile"
+                onClick={() => setProfileOpen(!profileOpen)}
+                aria-expanded={profileOpen}
+                aria-haspopup="menu"
+              >
+                <span className="profile-avatar"><UserRound size={15} /></span>
+                <span className="nav-profile-name">{userName}</span>
+                <ChevronDown size={14} />
+              </button>
+              {profileOpen && (
+                <div className="profile-menu" role="menu">
+                  <Link href="/bookings" role="menuitem" onClick={() => setProfileOpen(false)}><CalendarDays size={15} /> My bookings</Link>
+                  <button type="button" role="menuitem" onClick={() => { logoutUser(); setProfileOpen(false); closeMenu(); }}>
+                    <LogOut size={15} /> Log out
+                  </button>
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="nav-auth-actions">
+              <Link href="/login" className="nav-login">Log in</Link>
+              <Link href="/register" className="nav-register">Get started</Link>
+            </div>
+          )}
+          <button
+            type="button"
+            className="mobile-menu-button"
+            onClick={() => setMenuOpen(!menuOpen)}
+            aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={menuOpen}
+          >
+            {menuOpen ? <X size={19} /> : <Menu size={19} />}
+          </button>
         </div>
       </div>
-    </nav>
+    </header>
   );
 }
